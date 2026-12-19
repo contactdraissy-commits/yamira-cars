@@ -26,6 +26,7 @@ export default function CarPage() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [note, setNote] = useState('')
+  const [website, setWebsite] = useState('') // champ piège anti-robots
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [done, setDone] = useState<{ booking: Partial<Booking>; link: string } | null>(null)
@@ -63,10 +64,10 @@ export default function CarPage() {
     setBusy(true)
     let booking: Partial<Booking> = { ref: '', days, total }
     try {
-      booking = (await createBooking({ car_id: car.id, start_date: start, end_date: end, pickup_time: pt, return_time: rt, pickup_location: loc, customer_name: name, customer_phone: phone, note })).booking
+      booking = (await createBooking({ car_id: car.id, start_date: start, end_date: end, pickup_time: pt, return_time: rt, pickup_location: loc, customer_name: name, customer_phone: phone, note, website })).booking
     } catch (ex) {
       const msg = (ex as Error).message
-      if (/réservée|invalide|passée|introuvable/i.test(msg)) { setBusy(false); setErr(msg); getAvailability(car.id).then(setBlocked); return }
+      if (/réservée|invalide|passée|introuvable|Trop|attente/i.test(msg)) { setBusy(false); setErr(msg); getAvailability(car.id).then(setBlocked); return }
       // base indisponible : on envoie quand même la demande sur WhatsApp
     }
     const lines = [
@@ -142,6 +143,7 @@ export default function CarPage() {
             <div className="mt-4 rounded-3xl border border-neutral-200 p-4 sm:p-6 space-y-3">
               <p className="font-semibold text-neutral-900">2. Vos informations</p>
               <select value={loc} onChange={(e) => setLoc(e.target.value)} className={inputCls} aria-label="Lieu de prise en charge">{LOCATIONS.map((l) => <option key={l}>{l}</option>)}</select>
+              <input value={website} onChange={(e) => setWebsite(e.target.value)} name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-0 w-0 opacity-0" />
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom complet" autoComplete="name" className={inputCls} />
               <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Téléphone / WhatsApp" type="tel" autoComplete="tel" className={inputCls} />
               <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Remarque (numéro de vol, siège bébé...) — facultatif" rows={2} className={inputCls + ' resize-none'} />

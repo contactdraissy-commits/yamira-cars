@@ -1,10 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { ensureSchema, hasDb, sql } from './_lib/db.js'
+import { serverError } from './_lib/security.js'
 
 // Renvoie les plages réservées (confirmées) d'une voiture, à partir d'aujourd'hui
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!hasDb) return res.json({ blocked: [] })
-  const car = String(req.query.car || '')
+  const car = String(req.query.car || '').slice(0, 80)
   if (!car) return res.status(400).json({ error: 'Paramètre car manquant' })
   try {
     await ensureSchema()
@@ -13,6 +14,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Cache-Control', 'no-store')
     return res.json({ blocked })
   } catch (e) {
-    return res.status(500).json({ error: (e as Error).message })
+    return serverError(res, e)
   }
 }

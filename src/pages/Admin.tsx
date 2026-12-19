@@ -25,7 +25,7 @@ export default function Admin() {
   const load = useCallback(async (p = pw) => {
     if (!p) return
     try { setData(await adminList(p)); setErr(''); sessionStorage.setItem(KEY, p); setPw(p) }
-    catch (e) { setErr((e as Error).message); if (/incorrect/.test((e as Error).message)) { sessionStorage.removeItem(KEY); setPw('') } }
+    catch (e) { setErr((e as Error).message); if (/incorrect|Trop/.test((e as Error).message)) { sessionStorage.removeItem(KEY); setPw('') } }
   }, [pw])
   useEffect(() => { load() }, [load])
 
