@@ -1,7 +1,9 @@
 import { neon } from '@neondatabase/serverless'
 import { FALLBACK_CARS } from '../../src/lib/fallbackCars.js'
 
-const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || ''
+const env = process.env
+const url = env.DATABASE_URL || env.POSTGRES_URL ||
+  Object.entries(env).find(([k, v]) => /(DATABASE_URL|POSTGRES_URL)$/.test(k) && v)?.[1] || ''
 export const hasDb = Boolean(url)
 export const sql = neon(url || 'postgresql://user:pass@localhost/db')
 

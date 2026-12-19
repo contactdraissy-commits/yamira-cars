@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import CarMarquee from '../components/CarMarquee'
 import Footer from '../components/Footer'
+import QuickBook from '../components/QuickBook'
+import BrandFinale from '../components/BrandFinale'
+import Faq from '../components/Faq'
 import { getCars } from '../lib/api'
 import { FALLBACK_CARS } from '../lib/fallbackCars'
 import { waLink } from '../lib/config'
@@ -56,11 +59,18 @@ export default function Home() {
         <p className="reveal mt-4 sm:mt-6 text-base sm:text-lg md:text-xl text-neutral-900 max-w-xl mx-auto leading-relaxed">
           Choisissez votre voiture, vos dates, et voyez le prix tout de suite.
         </p>
+        <div className="reveal mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-neutral-500">
+          {['Livraison aéroport', 'Réservation en 1 minute', 'Confirmation WhatsApp'].map((t) => (
+            <span key={t} className="inline-flex items-center gap-1.5"><svg viewBox="0 0 16 16" className="w-4 h-4 text-gold-500" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 8.5l3 3 7-7" /></svg>{t}</span>
+          ))}
+        </div>
       </section>
 
       <CarMarquee cars={cars} />
 
-      <section className="text-center px-4 sm:px-6 pt-2 pb-12 sm:pb-16 max-w-2xl mx-auto">
+      <QuickBook cars={cars} />
+
+      <section className="text-center px-4 sm:px-6 pt-14 pb-12 sm:pb-16 max-w-2xl mx-auto">
         <p className="text-base sm:text-lg md:text-xl text-neutral-900 leading-relaxed">
           Des voitures récentes, propres et assurées, livrées à l’aéroport ou à votre porte. À partir de {minPrice} DH par jour, sans mauvaise surprise.
         </p>
@@ -126,14 +136,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="px-4 sm:px-6 py-20 sm:py-28 text-center">
-        <h2 className="reveal text-3xl sm:text-5xl font-semibold tracking-tight text-neutral-900 max-w-2xl mx-auto">Votre prochaine voiture est à un clic.</h2>
-        <div className="reveal mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <a href="#flotte" className="text-sm font-medium text-white bg-neutral-900 rounded-full px-6 py-3 hover:bg-neutral-800 transition-colors">Voir les voitures</a>
-          <a href={waLink('Salam Yamira Cars, j’ai une question :')} target="_blank" rel="noreferrer" className="text-sm font-medium text-neutral-900 rounded-full px-6 py-3 ring-1 ring-neutral-300 hover:ring-neutral-900 transition">Écrire sur WhatsApp</a>
-        </div>
-      </section>
+      <Faq />
+
+      <BrandFinale cars={cars} />
 
       <Footer />
     </div>

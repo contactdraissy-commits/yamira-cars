@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import RangeCalendar from '../components/RangeCalendar'
 import { WaIcon } from '../components/WhatsAppFab'
 import { createBooking, getAvailability, getCars, type BlockedRange } from '../lib/api'
 import { LOCATIONS, waLink } from '../lib/config'
-import { fmtDate, rentalDays } from '../lib/dates'
+import { fmtDate, overlaps, rentalDays } from '../lib/dates'
 import { FALLBACK_CARS } from '../lib/fallbackCars'
 import type { Booking, Car } from '../lib/types'
 
@@ -15,8 +15,11 @@ export default function CarPage() {
   const { id } = useParams()
   const [cars, setCars] = useState<Car[]>(FALLBACK_CARS)
   const [blocked, setBlocked] = useState<BlockedRange[]>([])
-  const [start, setStart] = useState('')
-  const [end, setEnd] = useState('')
+  const [qs] = useSearchParams()
+  const today = new Date().toISOString().slice(0, 10)
+  const okDate = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today ? v : '')
+  const [start, setStart] = useState(() => okDate(qs.get('du')))
+  const [end, setEnd] = useState(() => (okDate(qs.get('du')) && okDate(qs.get('au')) > okDate(qs.get('du')) ? okDate(qs.get('au')) : ''))
   const [pt, setPt] = useState('10:00')
   const [rt, setRt] = useState('10:00')
   const [loc, setLoc] = useState(LOCATIONS[0])
@@ -28,7 +31,15 @@ export default function CarPage() {
   const [done, setDone] = useState<{ booking: Partial<Booking>; link: string } | null>(null)
 
   useEffect(() => { getCars().then(setCars) }, [])
-  useEffect(() => { if (id) getAvailability(id).then(setBlocked); window.scrollTo(0, 0) }, [id])
+  useEffect(() => {
+    if (!id) return
+    window.scrollTo(0, 0)
+    getAvailability(id).then((b) => {
+      setBlocked(b)
+      setStart((s) => { if (s && end && b.some((r) => overlaps(s, end, r.start_date, r.end_date))) { setEnd(''); setErr('Ces dates ne sont plus libres pour cette voiture, choisissez-en d’autres.'); return '' } return s })
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
 
   const car = cars.find((c) => c.id === id)
   const days = rentalDays(start, pt, end, rt)
