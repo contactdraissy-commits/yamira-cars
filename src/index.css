@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { font-family: 'Geist', sans-serif; background: #fff; -webkit-font-smoothing: antialiased; }
+.gold-text { background: linear-gradient(100deg,#A9842F 0%,#E7CD8A 45%,#C9A24B 70%,#8f6d22 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s cubic-bezier(0.16,1,0.3,1), transform .9s cubic-bezier(0.16,1,0.3,1); }
+.reveal.in { opacity: 1; transform: none; }
